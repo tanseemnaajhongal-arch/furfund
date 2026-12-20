@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FurFund — Sponsor a Long-Stayer | AI Fur Good</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#FFF7ED;color:#1F2937}
+header{background:#FF6B35;color:white;padding:28px 16px;text-align:center}
+header h1{margin:0;font-size:32px}header p{max-width:650px;margin:10px auto 0;opacity:.95}
+.badge{display:inline-block;background:white;color:#FF6B35;padding:6px 12px;border-radius:999px;font-weight:700;margin-top:12px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+.card{background:white;border-radius:16px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pet{border:1px solid #FED7AA;border-radius:16px;overflow:hidden;background:white}
+.pet-top{padding:14px;background:#FFF1E6}
+.pet-top h3{margin:0}.risk{background:#DC2626;color:white;display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pet-body{padding:14px}.pet-body p{font-size:14px;line-height:1.5;color:#4B5563}
+.tiers{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tiers button{border:2px solid #FF6B35;background:white;color:#FF6B35;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer}
+.tiers button.active,.tiers button:hover{background:#FF6B35;color:white}
+.donate{width:100%;background:#111827;color:white;border:0;padding:12px;border-radius:12px;font-weight:800;cursor:pointer}
+.bar{height:10px;background:#FEE2CC;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#FF6B35}
+footer{text-align:center;padding:20px;color:#6B7280;font-size:13px}
+input,select{padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%}
+</style>
+</head>
+<body>
+<header>
+<h1>🐾 FurFund</h1>
+<p>AI finds the pets waiting <b>100+ days</b> for adoption — you sponsor their food, vaccine & care first.</p>
+<div class="badge">Model ROC AUC: 0.719 • 14,993 pets analysed • 49.7% are Long-Stayers</div>
+</header>
+<div class="wrap">
+<div class="card"><h2>Why these pets?</h2>
+<p>Our model learned: <b>Age is #1</b> — older pets wait longest. Then breed, litter size, sterilization & few photos. So FurFund shows highest-risk pets FIRST, not cutest-first.</p>
+<p><b>How it works:</b> 1. AI ranks risk → 2. You pick a pet + concrete tier → 3. Shelter confirms need → 4. Donor gets update. Demo checkout — no real payment.</p>
+<label>Filter: <select id="filter" onchange="render()"><option value="all">All pets</option><option value="Dog">Dogs only (Type 1)</option><option value="Cat">Cats only (Type 2)</option></select></label>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+<div class="card" style="flex:1;min-width:200px"><h3 id="totalRaised">RM 0 raised (demo)</h3><p>Goal: RM 5,000 for 50 Long-Stayers</p><div class="bar"><i id="bar" style="width:0%"></i></div></div>
+<div class="card" style="flex:1;min-width:200px"><h3>💡 RM 20 = Food for 1 week</h3><p>RM 50 = Food for 1 month • RM 120 = Vaccine + Deworming • RM 250 = Neutering / Vet</p></div>
+</div>
+<div class="grid" id="pets"></div>
+<div class="card"><h2>About the model</h2><p>HistGradientBoosting on PetFinder data. Features: Type, Age, Breed, Gender, Color, MaturitySize, FurLength, Vaccinated, Dewormed, Sterilized, Health, Quantity, Fee, State, VideoAmt, PhotoAmt, Description Length. Target: Long-Stayer = AdoptionSpeed ≥ 3. Split 80/20, ROC AUC 0.719. Full code in Kaggle Notebook (link in Writeup). Cost: Static site ~ $0, model runs offline in notebook.</p></div>
+</div>
+<footer>FurFund • PetFinder.my AI Fur Good • Demo only — no real donations collected</footer>
+<script>
+let raised=0;
+const pets=[
+{name:"Lucy",type:1,age:24,fee:100,risk:94,desc:"Lucy is a beautiful baby girl looking for a loving home. She is shy, she may need some time to warm up to her new family, but once she does she will love you unconditionally."},
+{name:"Frosty And Woody",type:2,age:24,fee:50,risk:94,desc:"Frosty and Woody are a bonded pair. They are healthy, playful and looking for a home together. They love cuddles and quiet evenings."},
+{name:"FiFi",type:2,age:255,fee:0,risk:94,desc:"FiFi is a senior cat, 21 years old. She needs a calm, patient home. Senior pets are often overlooked — she deserves comfort and care."},
+{name:"Enzo",type:1,age:238,fee:0,risk:94,desc:"Enzo is a senior dog with a gentle soul. He walks slowly, loves soft beds and soft voices. He has waited the longest."},
+{name:"Nina",type:1,age:27,fee:150,risk:94,desc:"Nina is friendly, loyal and loves walks. She is healthy and vaccinated, just waiting for someone to choose her."},
+{name:"Nibble",type:2,age:3,fee:0,risk:42,desc:"Nibble is 3 months old. She loves eating and sleeping. She is still a baby, but we show her so you see how risk changes with age."},
+{name:"Buddy",type:1,age:84,fee:80,risk:91,desc:"Buddy is 7 years old. Older dogs wait 3x longer. He knows sit, stay and how to be your best friend."},
+{name:"Mimi",type:2,age:96,fee:0,risk:92,desc:"Mimi is 8 years old, quiet and affectionate. Senior cats are the most overlooked in shelters."},
+{name:"Max",type:1,age:120,fee:50,risk:93,desc:"Max is 10 years old. He has been in the shelter for months. He still wags his tail for every visitor."},
+{name:"Luna",type:2,age:60,fee:30,risk:89,desc:"Luna is 5 years old, calm and litter-trained. She would be perfect for a first-time cat parent."},
+{name:"Rocky",type:1,age:48,fee:100,risk:88,desc:"Rocky is energetic, loves balls and long walks. He needs space and a family who plays with him."},
+{name:"Bella",type:2,age:72,fee:0,risk:90,desc:"Bella is gentle, loves sunbeams and laps. She has waited over 100 days — help her be seen."}
+];
+function render(){
+ let f=document.getElementById('filter').value;
+ let list=pets.filter(p=>f=='all'||(f=='Dog'&&p.type==1)||(f=='Cat'&&p.type==2));
+ document.getElementById('pets').innerHTML=list.map((p,i)=>`
+ <div class="pet"><div class="pet-top"><span class="risk">⚠️ ${p.risk}% Long-Stay Risk</span><h3>${p.name} • ${p.type==1?'🐶 Dog':'🐱 Cat'}</h3><small>Age: ${p.age} months • Fee: RM ${p.fee}</small></div>
+ <div class="pet-body"><p>${p.desc}</p>
+ <div class="tiers">
+ <button onclick="pick(this,20)">RM 20 Food / Week</button>
+ <button onclick="pick(this,50)">RM 50 Food / Month</button>
+ <button onclick="pick(this,120)">RM 120 Vaccine</button>
+ <button onclick="pick(this,250)">RM 250 Vet</button>
+ </div>
+ <button class="donate" onclick="donate('${p.name}')">❤️ Sponsor ${p.name} — Demo</button>
+ <p style="font-size:12px">Your choice is saved in this browser demo. In production, funds go to verified shelter against receipt.</p>
+ </div></div>`).join('');
+}
+function pick(btn,amt){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');btn.dataset.amt=amt;}
+function donate(name){let amt=50;raised+=amt;document.getElementById('totalRaised').innerText=`RM ${raised} raised (demo)`;document.getElementById('bar').style.width=Math.min(100,raised/5000*100)+'%';alert(`Thank you! You sponsored ${name} (Demo RM ${amt}). In real version, shelter would confirm receipt.`);}
+render();
+</script>
+</body>
+</html>
